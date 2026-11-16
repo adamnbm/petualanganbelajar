@@ -476,10 +476,11 @@ export class BranchingSessionController {
           ? true  // Refleksi selalu dianggap aligned (tidak ada benar/salah)
           : Boolean(response.isConceptAligned ?? (response.status === "correct"));
 
+        const normText = trimmedText.toLowerCase();
+
         // Proteksi Jawaban Benar: Jika AI menandai bukan correct (misal 'partial' atau 'wrong')
         // tetapi alasan siswa sebenarnya mengandung konsep ilmiah yang tepat tanpa miskonsepsi
         if (!isAligned && !isReflectionNode) {
-          const normText = trimmedText.toLowerCase();
           const conceptCtx = currentNode.conceptContext || {};
           const misconceptions = conceptCtx.misconceptions || [];
           const hasMisconception = misconceptions.some((m) => {
