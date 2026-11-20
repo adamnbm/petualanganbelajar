@@ -17,17 +17,17 @@ import {
 import { studentSession } from "../utils/studentSession";
 import { DECISION_TREES } from "../data/decisionTreeSawah";
 
-// Kumpulan teks opsi miskonsepsi dari kurikulum
+const GENERIC_EXCLUDED_TEXTS = new Set([
+  "tidak", "ya", "iya", "bukan", "padi", "tikus", "ular", "elang", "benar", "salah"
+]);
+
+// Kumpulan teks opsi miskonsepsi dari kurikulum (hanya frasa spesifik)
 const KNOWN_MISCONCEPTIONS = {
   "ukuran tubuhnya": "predator_karena_ukuran",
   "karena memiliki ukuran tubuh paling besar": "predator_karena_ukuran",
   "karena hidup di tempat yang gelap": "predator_habitat_salah",
   "tikus juga predator bagi ular": "tikus_predator_salah",
-  "tikus adalah produsen di sawah": "tikus_produsen_salah",
-  "predator": "tikus_predator_salah",
-  "produsen": "tikus_produsen_salah",
-  "padi": "predator_padi",
-  "tikus": "predator_tikus"
+  "tikus adalah produsen di sawah": "tikus_produsen_salah"
 };
 
 try {
@@ -37,8 +37,9 @@ try {
       Object.values(tree.nodes).forEach((node) => {
         if (Array.isArray(node.options)) {
           node.options.forEach((opt) => {
-            if (opt.misconceptionTriggered) {
-              KNOWN_MISCONCEPTIONS[opt.text.toLowerCase().trim()] = opt.misconceptionTriggered;
+            const clean = opt.text ? opt.text.toLowerCase().trim() : "";
+            if (opt.misconceptionTriggered && clean && clean.length >= 5 && !GENERIC_EXCLUDED_TEXTS.has(clean)) {
+              KNOWN_MISCONCEPTIONS[clean] = opt.misconceptionTriggered;
             }
           });
         }
@@ -72,6 +73,13 @@ export default function TeacherDashboardModal({ isOpen, onClose }) {
         hasMisconception: true,
         isTeacherMarked: true,
         label: "Ditandai Miskonsepsi oleh Guru"
+      };
+    }
+
+    // 1.5 Jawaban siswa yang sudah ditandai BENAR oleh engine pasti BUKAN miskonsepsi
+    if (msg.sender === "user" && msg.isCorrect === true) {
+      return {
+        hasMisconception: false
       };
     }
 
@@ -115,6 +123,15 @@ export default function TeacherDashboardModal({ isOpen, onClose }) {
     if (msg.sender === "user" && Array.isArray(transcriptList)) {
       const nextMsg = transcriptList[index + 1];
       if (nextMsg && nextMsg.sender === "bot") {
+        // Jika balasan bot berikutnya justru konfirmasi BENAR (misal "Tepat!", "Bagus!", "Hebat!"), bukan miskonsepsi
+        const nextText = (nextMsg.text || "").toLowerCase();
+        const positiveKeywords = ["tepat!", "bagus sekali", "hebat!", "wah, hebat", "luar biasa", "benar!"];
+        if (nextMsg.isCorrect === true || positiveKeywords.some((kw) => nextText.startsWith(kw))) {
+          return {
+            hasMisconception: false
+          };
+        }
+
         if (nextMsg.isFeedback && nextMsg.isCorrect === false) {
           return {
             hasMisconception: true,
@@ -123,7 +140,6 @@ export default function TeacherDashboardModal({ isOpen, onClose }) {
           };
         }
 
-        const nextText = (nextMsg.text || "").toLowerCase();
         const scaffoldKeywords = [
           "belum tepat",
           "kurang tepat",
@@ -144,7 +160,7 @@ export default function TeacherDashboardModal({ isOpen, onClose }) {
         }
       }
 
-      if (KNOWN_MISCONCEPTIONS[normText]) {
+      if (normText.length >= 5 && !GENERIC_EXCLUDED_TEXTS.has(normText) && KNOWN_MISCONCEPTIONS[normText]) {
         const cleanName = KNOWN_MISCONCEPTIONS[normText].replace(/_/g, " ");
         return {
           hasMisconception: true,
