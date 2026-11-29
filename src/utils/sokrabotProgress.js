@@ -33,24 +33,22 @@ export function getAllMissionProgress() {
     const raw = localStorage.getItem(`${SOKRABOT_PROGRESS_KEY}_${userId}`);
     let map = raw ? JSON.parse(raw) : {};
 
-    // Inisialisasi default jika belum ada data
+    // Inisialisasi default: semua misi langsung terbuka (NOT_STARTED) tanpa harus menyelesaikan misi sebelumnya
     const completeMap = {};
-    MISSIONS_DATA.forEach((mission, index) => {
+    MISSIONS_DATA.forEach((mission) => {
       const existing = map[mission.id];
       if (existing) {
-        completeMap[mission.id] = existing;
+        completeMap[mission.id] = {
+          ...existing,
+          // Pastikan jika ada data lama berstatus LOCKED langsung dinormalkan menjadi NOT_STARTED
+          status: existing.status === "LOCKED" ? "NOT_STARTED" : existing.status
+        };
       } else {
-        // Tentukan initial status
-        let initialStatus = "LOCKED";
-        if (index === 0) {
-          initialStatus = "NOT_STARTED";
-        }
-
         completeMap[mission.id] = {
           progress_id: `prg_${mission.id}_${userId}`,
           user_id: userId,
           mission_id: mission.id,
-          status: initialStatus, // LOCKED | NOT_STARTED | IN_PROGRESS | COMPLETED
+          status: "NOT_STARTED", // Terbuka sejak awal
           stars_earned: 0,
           hints_used_count: 0,
           hints_opened: [], // ['h1', 'h2', 'h3']
@@ -59,25 +57,6 @@ export function getAllMissionProgress() {
           wrong_answers_count: 0,
           completed_at: null
         };
-      }
-    });
-
-    // Validasi ulang status LOCKED jika misi sebelumnya selesai
-    MISSIONS_DATA.forEach((mission, index) => {
-      if (index === 0) {
-        if (completeMap[mission.id].status === "LOCKED") {
-          completeMap[mission.id].status = "NOT_STARTED";
-        }
-      } else {
-        const prevMission = MISSIONS_DATA[index - 1];
-        const prevProgress = completeMap[prevMission.id];
-        if (prevProgress && prevProgress.status === "COMPLETED") {
-          if (completeMap[mission.id].status === "LOCKED") {
-            completeMap[mission.id].status = "NOT_STARTED";
-          }
-        } else if (completeMap[mission.id].status !== "COMPLETED") {
-          completeMap[mission.id].status = "LOCKED";
-        }
       }
     });
 
@@ -117,7 +96,7 @@ export function getMissionProgress(missionId) {
 export function markMissionStarted(missionId) {
   const map = getAllMissionProgress();
   const current = map[missionId];
-  if (current && current.status !== "COMPLETED" && current.status !== "LOCKED") {
+  if (current && current.status !== "COMPLETED") {
     current.status = "IN_PROGRESS";
     saveAllMissionProgress(map);
   }

@@ -284,8 +284,8 @@ export default function AchievementsView({ onBackToMenu, onSelectMission }) {
             </thead>
             <tbody>
               {MISSIONS_DATA.map((m) => {
-                const prog = achievements.progressMap[m.id] || { status: "LOCKED", stars_earned: 0 };
-                const isLocked = prog.status === "LOCKED";
+                const prog = achievements.progressMap[m.id] || { status: "NOT_STARTED", stars_earned: 0 };
+                const isLocked = false;
                 const isCompleted = prog.status === "COMPLETED";
 
                 return (
@@ -353,8 +353,8 @@ export default function AchievementsView({ onBackToMenu, onSelectMission }) {
         {/* Mobile Cards View */}
         <div className="mobile-mission-cards-view">
           {MISSIONS_DATA.map((m) => {
-            const prog = achievements.progressMap[m.id] || { status: "LOCKED", stars_earned: 0 };
-            const isLocked = prog.status === "LOCKED";
+            const prog = achievements.progressMap[m.id] || { status: "NOT_STARTED", stars_earned: 0 };
+            const isLocked = false;
             const isCompleted = prog.status === "COMPLETED";
 
             return (

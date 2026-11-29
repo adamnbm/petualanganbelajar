@@ -378,9 +378,9 @@ export default function TeacherDashboardView({ onBackToMenu }) {
     const rows = sessions.map((s) => {
       const misconceptionsList = Array.isArray(s.misconceptions)
         ? s.misconceptions
-            .map((m) => (typeof m === "string" ? m : m.name || m.id))
-            .filter((m) => m && m !== "belum_paham" && m !== "tidak_tahu")
-            .join("; ")
+          .map((m) => (typeof m === "string" ? m : m.name || m.id))
+          .filter((m) => m && m !== "belum_paham" && m !== "tidak_tahu")
+          .join("; ")
         : "-";
 
       return [

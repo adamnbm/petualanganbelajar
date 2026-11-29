@@ -40,18 +40,8 @@ const renderMissionIcon = (mission) => {
 
 export default function MissionMap({ onSelectMission, onBackToMenu }) {
   const [progressMap, setProgressMap] = useState(getAllMissionProgress());
-  const [lockedNotice, setLockedNotice] = useState(null);
 
-  const handleCardClick = (mission, isLocked) => {
-    if (isLocked) {
-      setLockedNotice({
-        title: `Misi ${mission.missionNumber} Masih Terkunci 🔒`,
-        message: `Detektif perlu menuntaskan Misi ${mission.missionNumber - 1} terlebih dahulu untuk membuka investigasi di misi ini!`
-      });
-      setTimeout(() => setLockedNotice(null), 3500);
-      return;
-    }
-
+  const handleCardClick = (mission) => {
     onSelectMission(mission.id);
   };
 
@@ -66,28 +56,11 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
 
         <div className="map-header-center">
           <h1 className="map-main-title">Peta Misi Sawah 🌾</h1>
-          <p className="map-sub-title">Selesaikan {MISSIONS_DATA.length} Misi Berurutan Bersama SOKRABOT</p>
+          <p className="map-sub-title">Jelajahi {MISSIONS_DATA.length} Misi Investigasi Ekosistem Bersama SOKRABOT</p>
         </div>
 
         <div className="map-header-placeholder"></div>
       </div>
-
-      {/* Floating Locked Notice Modal/Toast */}
-      {lockedNotice && (
-        <div className="locked-toast-banner animate-bounce">
-          <Lock size={20} className="text-amber-400" />
-          <div className="locked-toast-text">
-            <strong>{lockedNotice.title}</strong>
-            <p>{lockedNotice.message}</p>
-          </div>
-          <button
-            onClick={() => setLockedNotice(null)}
-            className="btn-toast-close"
-          >
-            ✕
-          </button>
-        </div>
-      )}
 
       {/* Hero Intro Banner */}
       <div className="map-intro-card">
@@ -99,7 +72,7 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
         <div className="map-intro-text">
           <h3>Misi Seru Bersama SOKRABOT!</h3>
           <p>
-            Setiap misi menyimpan satu rahasia alam yang seru. Selesaikan misimu satu per satu bersama SOKRABOT untuk membuka misi berikutnya, mengumpulkan bintang emas, dan membuka kartu di Buku Pintar! 🌾✨
+            Setiap misi menyimpan rahasia alam yang seru. Detektif dapat langsung memilih dan menyelidiki misi mana saja bersama SOKRABOT, mengumpulkan bintang emas, dan membuka kartu di Buku Pintar! 🌾✨
           </p>
         </div>
       </div>
@@ -107,8 +80,7 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
       {/* Path List of 5 Missions */}
       <div className="missions-path-wrapper">
         {MISSIONS_DATA.map((mission, idx) => {
-          const progress = progressMap[mission.id] || { status: idx === 0 ? "NOT_STARTED" : "LOCKED", stars_earned: 0 };
-          const isLocked = progress.status === "LOCKED";
+          const progress = progressMap[mission.id] || { status: "NOT_STARTED", stars_earned: 0 };
           const isCompleted = progress.status === "COMPLETED";
           const isInProgress = progress.status === "IN_PROGRESS";
           const starsEarned = progress.stars_earned || 0;
@@ -116,7 +88,7 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
           return (
             <div
               key={mission.id}
-              className={`mission-level-node ${isLocked ? "is-locked" : ""} ${isCompleted ? "is-completed" : ""} ${isInProgress ? "is-active" : ""}`}
+              className={`mission-level-node ${isCompleted ? "is-completed" : ""} ${isInProgress ? "is-active" : ""}`}
             >
               {/* Connector Line to Next Level */}
               {idx < MISSIONS_DATA.length - 1 && (
@@ -127,9 +99,7 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
 
               {/* Number Badge Indicator */}
               <div className="level-number-bubble">
-                {isLocked ? (
-                  <Lock size={20} className="text-gray-400" />
-                ) : isCompleted ? (
+                {isCompleted ? (
                   <CheckCircle size={22} className="text-emerald-500" />
                 ) : (
                   <span className="level-digit">{mission.missionNumber}</span>
@@ -139,7 +109,7 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
               {/* Main Card Content */}
               <div
                 className="level-card-body"
-                onClick={() => handleCardClick(mission, isLocked)}
+                onClick={() => handleCardClick(mission)}
                 role="button"
                 tabIndex={0}
                 id={`btn-mission-node-${mission.missionNumber}`}
@@ -183,27 +153,21 @@ export default function MissionMap({ onSelectMission, onBackToMenu }) {
                 {/* Footer Action Button (Touch target >= 48px) */}
                 <div className="level-card-footer">
                   <div className="level-status-pill">
-                    {isLocked && <span className="status-locked">🔒 Terkunci (Selesaikan Misi Sebelumnya)</span>}
                     {isCompleted && <span className="status-done">✅ Tuntas ({starsEarned} ⭐)</span>}
                     {isInProgress && <span className="status-progress">🟡 Sedang Berjalan</span>}
-                    {!isLocked && !isCompleted && !isInProgress && (
+                    {!isCompleted && !isInProgress && (
                       <span className="status-ready">🟢 Siap Diinvestigasi!</span>
                     )}
                   </div>
 
                   <button
-                    className={`btn-level-action ${isLocked ? "btn-disabled" : isCompleted ? "btn-repeat" : "btn-play"}`}
+                    className={`btn-level-action ${isCompleted ? "btn-repeat" : "btn-play"}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleCardClick(mission, isLocked);
+                      handleCardClick(mission);
                     }}
                   >
-                    {isLocked ? (
-                      <>
-                        <Lock size={18} />
-                        <span>Terkunci</span>
-                      </>
-                    ) : isCompleted ? (
+                    {isCompleted ? (
                       <>
                         <RotateCcw size={18} />
                         <span>Investigasi Ulang</span>
