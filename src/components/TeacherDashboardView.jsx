@@ -71,7 +71,7 @@ try {
   // safe fallback
 }
 
-const DEFAULT_TEACHER_PIN = "guru321";
+const DEFAULT_TEACHER_PIN = "sokrab0t2026";
 const PIN_STORAGE_KEY = "timi_teacher_pin_authenticated";
 
 export default function TeacherDashboardView({ onBackToMenu }) {
@@ -605,7 +605,7 @@ export default function TeacherDashboardView({ onBackToMenu }) {
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 autoFocus
-                maxLength={10}
+                maxLength={25}
                 style={{
                   width: "100%",
                   padding: "0.85rem 1rem 0.85rem 2.8rem",
