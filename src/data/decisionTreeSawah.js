@@ -679,7 +679,7 @@ export const DECISION_TREES = {
             id: "B",
             text: "Padi memakan tikus",
             misconceptionTriggered: "padi_memakan_tikus",
-            next: "m1_tanya_pemakan_tikus"
+            next: "m1_klarifikasi_padi_ulang"
           }
         ]
       },
@@ -727,12 +727,14 @@ export const DECISION_TREES = {
           {
             id: "B",
             text: "Padi",
-            next: "m1_tanya_pemakan_ular"
+            misconceptionTriggered: "padi_makan_tikus",
+            next: "m1_klarifikasi_pemakan_tikus"
           },
           {
             id: "C",
             text: "Rumput",
-            next: "m1_tanya_pemakan_ular"
+            misconceptionTriggered: "rumput_makan_tikus",
+            next: "m1_klarifikasi_pemakan_tikus"
           }
         ]
       },
@@ -780,12 +782,14 @@ export const DECISION_TREES = {
           {
             id: "B",
             text: "Tikus",
-            next: "m1_reinforcement"
+            misconceptionTriggered: "tikus_makan_ular",
+            next: "m1_klarifikasi_pemakan_ular"
           },
           {
             id: "C",
             text: "Padi",
-            next: "m1_reinforcement"
+            misconceptionTriggered: "padi_makan_ular",
+            next: "m1_klarifikasi_pemakan_ular"
           }
         ]
       },

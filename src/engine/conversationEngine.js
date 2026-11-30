@@ -306,28 +306,27 @@ export class BranchingSessionController {
       this.state.stats.wrongAnswersCount += 1;
     }
 
-    // Batas pengulangan (Repeat Limit) Misi 1: jika salah 2 kali di node yang sama
+    // Petunjuk penuntun: jika salah 2+ kali di node yang sama, beri petunjuk bertingkat
+    // (berlaku untuk SEMUA misi, siswa harus menjawab benar untuk lanjut — tidak pernah auto-advance)
     const isIncorrectChoice = Boolean(option.isWrong || option.misconceptionTriggered);
-    if (this.missionId === "misi_1" && this.state.currentNodeId !== "m0_start" && isIncorrectChoice) {
-      const prevAttempts = this.state.nodeAttempts[this.state.currentNodeId] || 0;
+    const isStartNode = this.state.currentNodeId === "m0_start" || this.state.currentNodeId.endsWith("_start");
+    if (isIncorrectChoice && !isStartNode) {
+      const nodeId = this.state.currentNodeId;
+      const prevAttempts = this.state.nodeAttempts[nodeId] || 0;
       const currentAttempts = prevAttempts + 1;
-      this.state.nodeAttempts[this.state.currentNodeId] = currentAttempts;
+      this.state.nodeAttempts[nodeId] = currentAttempts;
 
       if (currentAttempts >= 2) {
         this.state.dibantu = true;
 
-        let advanceTarget = "m0_n6";
-        if (this.state.currentNodeId === "m0_n3a" || this.state.currentNodeId === "m0_n4a" || this.state.currentNodeId === "m0_n4a_sub") {
-          advanceTarget = "m0_n6";
-        } else if (this.state.currentNodeId === "m0_n4b") {
-          advanceTarget = "m0_n5";
-        } else if (this.state.currentNodeId === "m0_n5") {
-          advanceTarget = "m0_n6";
-        } else if (this.state.currentNodeId === "m0_n6") {
-          advanceTarget = this.state.jalur === "miskonsepsi" ? "m0_n8" : "m0_n7";
-        } else if (this.state.currentNodeId === "m0_n8") {
-          this.state.miskonsepsi_teratasi = true;
-          advanceTarget = "m0_selesai_n8";
+        // Petunjuk bertingkat: semakin banyak salah, semakin kuat petunjuknya
+        let hintText;
+        if (currentAttempts === 2) {
+          hintText = "💡 [Petunjuk SOKRABOT]\nJangan menyerah, Detektif! 🌟 Perhatikan kembali penjelasan dan petunjuk yang sudah diberikan sebelumnya. Baca lagi pilihan jawaban dengan teliti dan pikirkan mana yang paling sesuai.";
+        } else if (currentAttempts === 3) {
+          hintText = "💡 [Petunjuk Kuat SOKRABOT]\nTenang, Detektif! 🔍 Coba eliminasi pilihan yang sudah kamu coba — jawabannya pasti di antara pilihan yang belum kamu pilih. Ingat kembali semua penjelasan yang sudah diberikan tadi.";
+        } else {
+          hintText = "💡 [Petunjuk Sangat Kuat SOKRABOT]\nSOKRABOT yakin kamu bisa! 💪 Perhatikan pilihan jawaban yang belum pernah kamu pilih. Jawabannya pasti di sana. Coba pilih yang berbeda dari sebelumnya!";
         }
 
         const strongHintMsg = {
@@ -336,7 +335,7 @@ export class BranchingSessionController {
           isHint: true,
           isAIGenerated: false,
           source: "strong_hint",
-          text: "💡 [Petunjuk Kuat SOKRABOT]\nPerhatikan hubungan penting ini:\n☀️ Cahaya matahari ➔ Daun padi membuat makanannya sendiri (fotosintesis).\n🌱 Akar padi ➔ Menyerap air dan mineral dari tanah (bukan makanan jadi).\n\nKamu sudah mencoba 2 kali di langkah ini. SOKRABOT membantumu agar dapat lanjut ke langkah berikutnya! 👇",
+          text: hintText,
           timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
         };
 
@@ -344,13 +343,7 @@ export class BranchingSessionController {
           this.state.messages = [...this.state.messages, strongHintMsg];
           this.state.isBotTyping = false;
           this.state.optionsDisabled = false;
-          this.state.currentOptions = [
-            {
-              id: "LANJUT_DIBANTU",
-              text: "Lanjut ke Langkah Berikutnya ➡️",
-              next: advanceTarget
-            }
-          ];
+          // Tetap di node yang sama — siswa HARUS menjawab benar untuk lanjut
           this.emit();
         }, 700);
         this.timeoutIds.push(t);
@@ -453,6 +446,10 @@ export class BranchingSessionController {
         return;
       }
 
+      // Hitung berapa kali siswa salah di node open-ended yang sama
+      const openEndedWrongKey = `open_${currentNode.id}`;
+      const wrongCountForConcept = this.state.nodeAttempts[openEndedWrongKey] || 0;
+
       try {
         const conceptCtx = currentNode.conceptContext || {};
         const response = await Promise.race([
@@ -466,6 +463,7 @@ export class BranchingSessionController {
             studentAnswer: trimmedText,
             studentName,
             conversationHistory: this.state.messages.slice(-8),
+            wrongCountForConcept,
             isReflection: isReflectionNode
           }),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 45000))
@@ -527,7 +525,7 @@ export class BranchingSessionController {
                 }
                 // Jika ada pola terbalik → tetap false (miskonsepsi)
               }
-            } else if (matchedKw || response.status === "partial") {
+            } else if (matchedKw) {
               isAligned = true;
             }
           }
@@ -554,6 +552,8 @@ export class BranchingSessionController {
           userMsg.isCorrect = isAligned;
           if (!isAligned) {
             userMsg.misconceptionTriggered = response.status || "alasan_belum_tepat";
+            // Tambah counter salah untuk node open-ended ini
+            this.state.nodeAttempts[openEndedWrongKey] = wrongCountForConcept + 1;
           }
         }
 
@@ -634,6 +634,9 @@ export class BranchingSessionController {
           userMsg.isCorrect = matched;
           if (!matched) {
             userMsg.misconceptionTriggered = "alasan_belum_tepat";
+            // Tambah counter salah fallback untuk node open-ended ini
+            const fallbackWrongKey = `open_${currentNode.id}`;
+            this.state.nodeAttempts[fallbackWrongKey] = (this.state.nodeAttempts[fallbackWrongKey] || 0) + 1;
           }
         }
 
