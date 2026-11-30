@@ -647,11 +647,38 @@ export const DECISION_TREES = {
           {
             id: "B",
             text: "Padi memakan tikus",
-            next: "m1_tanya_pemakan_tikus"
+            misconceptionTriggered: "padi_memakan_tikus",
+            next: "m1_klarifikasi_padi_ulang"
           },
           {
             id: "C",
             text: "Padi dan tikus saling memakan",
+            misconceptionTriggered: "padi_tikus_saling_makan",
+            next: "m1_klarifikasi_padi_ulang"
+          }
+        ]
+      },
+
+      // ── KLARIFIKASI ULANG: Padi benar-benar tidak bisa memakan tikus ──────
+      "m1_klarifikasi_padi_ulang": {
+        id: "m1_klarifikasi_padi_ulang",
+        isMain: false,
+        title: "Klarifikasi Padi Ulang",
+        introSpeech: [
+          "Ingat ya, padi itu adalah tumbuhan 🌾. Tumbuhan tidak punya mulut dan tidak bisa bergerak untuk mengejar hewan.",
+          "Sebaliknya, tikus 🐀 adalah hewan yang membutuhkan makanan. Tikus suka memakan butiran padi karena padi adalah sumber makanannya."
+        ],
+        question: "Jadi siapa yang memakan siapa? 🤔",
+        options: [
+          {
+            id: "A",
+            text: "Tikus memakan padi",
+            next: "m1_tanya_pemakan_tikus"
+          },
+          {
+            id: "B",
+            text: "Padi memakan tikus",
+            misconceptionTriggered: "padi_memakan_tikus",
             next: "m1_tanya_pemakan_tikus"
           }
         ]

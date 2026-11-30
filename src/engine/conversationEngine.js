@@ -493,15 +493,39 @@ export class BranchingSessionController {
             const matchedKw = keywords.some((kw) => normText.includes(kw.toLowerCase()));
 
             // Khusus m1_a_open: siswa sudah memilih urutan rantai makanan yang tepat
+            // Validasi ARAH rantai makanan: tikus→padi, ular→tikus, elang→ular (siapa memakan siapa)
             if (currentNode.id === "m1_a_open") {
-              const hasAnimals =
-                (normText.includes("padi") && normText.includes("tikus")) ||
-                (normText.includes("tikus") && normText.includes("ular")) ||
-                (normText.includes("ular") && normText.includes("elang"));
               const hasEating =
                 normText.includes("makan") || normText.includes("dimakan") || normText.includes("memakan");
-              if (hasAnimals && hasEating) {
-                isAligned = true;
+
+              if (hasEating) {
+                // Cek apakah urutan BENAR (pemakan disebutkan sebelum kata "makan", makanan setelahnya)
+                // Pola benar: "tikus memakan padi", "ular memakan tikus", "elang memakan ular"
+                // Pola salah: "padi memakan tikus", "tikus memakan ular" (terbalik)
+                const correctPatterns = [
+                  /tikus\s+(?:me(?:makan|ngonsumsi)|makan)\s+padi/,
+                  /ular\s+(?:me(?:makan|ngonsumsi)|makan)\s+tikus/,
+                  /elang\s+(?:me(?:makan|ngonsumsi)|makan)\s+ular/,
+                  /padi\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?tikus/,
+                  /tikus\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?ular/,
+                  /ular\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?elang/
+                ];
+                const wrongPatterns = [
+                  /padi\s+(?:me(?:makan|ngonsumsi)|makan)\s+tikus/,
+                  /tikus\s+(?:me(?:makan|ngonsumsi)|makan)\s+ular/,
+                  /ular\s+(?:me(?:makan|ngonsumsi)|makan)\s+elang/,
+                  /tikus\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?padi/,
+                  /ular\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?tikus/,  
+                  /elang\s+(?:di(?:makan|konsumsi))\s+(?:oleh\s+)?ular/
+                ];
+                const hasCorrectOrder = correctPatterns.some((p) => p.test(normText));
+                const hasWrongOrder = wrongPatterns.some((p) => p.test(normText));
+
+                // Hanya aligned jika ada pola benar DAN tidak ada pola terbalik
+                if (hasCorrectOrder && !hasWrongOrder) {
+                  isAligned = true;
+                }
+                // Jika ada pola terbalik → tetap false (miskonsepsi)
               }
             } else if (matchedKw || response.status === "partial") {
               isAligned = true;
