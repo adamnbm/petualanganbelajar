@@ -20,7 +20,7 @@ export const DECISION_TREES = {
     missionId: "misi_1",
     title: "Misi 1: Detektif Penghuni Sawah",
     startNodeId: "m0_pbl1_orientasi",
-    totalMainQuestions: 1,
+    totalMainQuestions: 5,
     nodes: {
       // ── PBL 1: ORIENTASI SISWA PADA MASALAH ──────────────────────────────
       "m0_pbl1_orientasi": {
@@ -339,20 +339,19 @@ export const DECISION_TREES = {
         ]
       },
 
-      // ── N7: KONFIRMASI AKHIR (Tetap) ─────────────────────────────────────
+      // ── N7: KONFIRMASI AKHIR PRODUSEN (Tetap) ─────────────────────────────
       "m0_n7": {
         id: "m0_n7",
         isMain: false,
         isConceptCompleted: true,
-        isEnd: true,
         title: "Konfirmasi Akhir: PRODUSEN",
-        question: "Tepat! Padi dapat membuat makanannya sendiri dengan bantuan cahaya matahari. Akar membantu menyerap air dan mineral dari tanah. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN.",
+        question: "Tepat! Padi dapat membuat makanannya sendiri dengan bantuan cahaya matahari. Akar membantu menyerap air dan mineral dari tanah. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN.\n\nSekarang, yuk lanjut menyelidiki penghuni sawah berikutnya!",
         unlockCodex: "codex_kartu_1",
         options: [
           {
-            id: "SELESAI",
-            text: "Lihat Hasil Misi 1 & Lanjut ke Misi 2! 🏆🚀",
-            next: "END"
+            id: "LANJUT_KONSUMEN",
+            text: "Lanjut Penyelidikan 2: Misteri Konsumen! 🦗🔍",
+            next: "m0_konsumen_start"
           }
         ]
       },
@@ -405,15 +404,546 @@ export const DECISION_TREES = {
         id: "m0_selesai_n8",
         isMain: false,
         isConceptCompleted: true,
-        isEnd: true,
-        title: "Penyelidikan Selesai",
-        question: "Jawabanmu sudah berubah, hebat! 🌟 Kamu berhasil membuktikan bahwa padi adalah produsen yang membuat makanannya sendiri. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN!",
+        title: "Penyelidikan 1 Selesai",
+        question: "Jawabanmu sudah berubah, hebat! 🌟 Kamu berhasil membuktikan bahwa padi adalah produsen yang membuat makanannya sendiri. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN!\n\nSekarang, yuk lanjut ke penyelidikan kedua di sawah Pak Budi!",
         unlockCodex: "codex_kartu_1",
         options: [
           {
-            id: "SELESAI",
-            text: "Lihat Hasil Misi 1 & Lanjut ke Misi 2! 🏆🚀",
-            next: "END"
+            id: "LANJUT_KONSUMEN",
+            text: "Lanjut Penyelidikan 2: Misteri Konsumen! 🦗🔍",
+            next: "m0_konsumen_start"
+          }
+        ]
+      },
+
+      // ── PBL 3: MEMBIMBING PENYELIDIKAN (PENYELIDIKAN 2: KONSUMEN) ─────────
+      "m0_konsumen_start": {
+        id: "m0_konsumen_start",
+        isMain: true,
+        mainIndex: 2,
+        title: "Cara Belalang & Tikus Mendapatkan Makanan",
+        image: "/visual_konsumen_sawah.jpg",
+        imageAlt: "Ilustrasi belalang memakan daun padi dan tikus memakan biji padi di sawah",
+        imageCaption: "Penghuni sawah Pak Budi: belalang di daun padi dan tikus di pematang sawah.",
+        introSpeech: [
+          "Mantap, Detektif! Kamu sudah membuktikan bahwa Padi adalah Produsen. 🌾",
+          "Sekarang mari kita selidiki penghuni sawah berikutnya: lihat belalang dan tikus pada gambar sawah Pak Budi ini!"
+        ],
+        question: "Menurut pengamatanmu pada gambar, bagaimana cara BELALANG dan TIKUS mendapatkan makanannya di sawah?",
+        options: [
+          {
+            id: "A",
+            text: "Memakan daun atau biji padi.",
+            next: "m0_konsumen_n2"
+          },
+          {
+            id: "B",
+            text: "Membuat makanan sendiri dengan cahaya matahari.",
+            misconceptionTriggered: "hewan_buat_makanan",
+            next: "m0_konsumen_n3b"
+          },
+          {
+            id: "C",
+            text: "Menyerap air dan tanah saja.",
+            misconceptionTriggered: "konsumen_makan_tanah",
+            next: "m0_konsumen_n3b"
+          }
+        ],
+        hintLevel1: "Lihat apa yang sedang dilakukan belalang pada daun padi dan tikus pada bulir padi! 🦗🐀",
+        hintLevel2: "Hewan tidak memiliki daun hijau berklorofil seperti tanaman padi."
+      },
+
+      "m0_konsumen_n2": {
+        id: "m0_konsumen_n2",
+        isMain: false,
+        title: "Alasan Peran Konsumen",
+        question: "Hebat! Mengapa belalang dan tikus harus memakan makhluk hidup lain untuk mendapatkan energi?",
+        isOpenEnded: true,
+        placeholder: "Ketik alasanmu di sini...",
+        conceptContext: {
+          concept: "Belalang dan tikus adalah konsumen yang tidak dapat membuat makanan sendiri (tidak berfotosintesis), sehingga memperoleh energi dengan memakan makhluk hidup lain seperti tanaman padi.",
+          keywords: ["tidak bisa membuat makanan", "memakan", "tumbuhan", "padi", "klorofil", "fotosintesis", "konsumen", "energi"],
+          misconceptions: ["membuat makanan sendiri", "fotosintesis", "makan tanah"]
+        },
+        next: "m0_konsumen_n3a"
+      },
+
+      "m0_konsumen_n3a": {
+        id: "m0_konsumen_n3a",
+        isMain: false,
+        title: "Perbandingan Hewan dan Tumbuhan",
+        question: "Nah, untuk membuktikannya: apakah belalang dan tikus dapat membuat makanannya sendiri seperti tanaman padi?",
+        options: [
+          {
+            id: "A",
+            text: "Tidak, harus makan tumbuhan atau hewan lain.",
+            isCorrect: true,
+            next: "m0_konsumen_n6"
+          },
+          {
+            id: "B",
+            text: "Ya, bisa berfotosintesis seperti padi.",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_1"
+          }
+        ],
+        hintLevel1: "Apakah hewan memiliki daun hijau untuk memasak makanan dari sinar matahari?",
+        hintLevel2: "Hewan harus mencari makanan dari makhluk hidup lain."
+      },
+
+      "m0_konsumen_klarifikasi_1": {
+        id: "m0_konsumen_klarifikasi_1",
+        isMain: false,
+        title: "Klarifikasi Konsumen",
+        question: "Coba ingat: hanya tumbuhan hijau seperti padi yang punya klorofil untuk fotosintesis. Hewan seperti belalang dan tikus tidak bisa memasak makanan sendiri dari sinar matahari.",
+        options: [
+          {
+            id: "kembali",
+            text: "Periksa kembali jawabanmu 🔄",
+            next: "m0_konsumen_n3a"
+          }
+        ]
+      },
+
+      "m0_konsumen_n3b": {
+        id: "m0_konsumen_n3b",
+        isMain: false,
+        title: "Klarifikasi Pilihan Awal Konsumen",
+        question: "Kamu berpikir bahwa belalang dan tikus tidak bergantung pada makhluk hidup lain. Mengapa kamu berpikir begitu?",
+        isOpenEnded: true,
+        placeholder: "Ketik alasanmu di sini...",
+        conceptContext: {
+          concept: "Belalang dan tikus tidak bisa membuat makanan sendiri dan tidak hidup hanya dari tanah/air. Mereka mendapatkan makanan dengan memakan bagian tanaman padi atau makhluk hidup lain.",
+          keywords: ["memakan", "daun", "biji", "padi", "tumbuhan", "konsumen", "tidak bisa membuat"],
+          misconceptions: ["fotosintesis", "buat makanan sendiri", "makan tanah"]
+        },
+        next: "m0_konsumen_n4b"
+      },
+
+      "m0_konsumen_n4b": {
+        id: "m0_konsumen_n4b",
+        isMain: false,
+        title: "Amati Aktivitas Belalang & Tikus",
+        question: "Coba perhatikan lagi gambar sawah tadi! Apa yang sedang dimakan oleh belalang dan tikus?",
+        options: [
+          {
+            id: "A",
+            text: "Daun padi dan biji padi.",
+            isCorrect: true,
+            next: "m0_konsumen_n5"
+          },
+          {
+            id: "B",
+            text: "Hanya berjemur tanpa makan apa pun.",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_2"
+          }
+        ]
+      },
+
+      "m0_konsumen_klarifikasi_2": {
+        id: "m0_konsumen_klarifikasi_2",
+        isMain: false,
+        title: "Klarifikasi Aktivitas Hewan",
+        question: "Lihat mulut belalang yang menggigit daun hijau padi dan tikus yang memakan bulir padi di pematang sawah!",
+        options: [
+          {
+            id: "kembali",
+            text: "Amati kembali gambar sawah 🔄",
+            next: "m0_konsumen_n4b"
+          }
+        ]
+      },
+
+      "m0_konsumen_n5": {
+        id: "m0_konsumen_n5",
+        isMain: false,
+        title: "Mengapa Hewan Memakan Makhluk Lain?",
+        question: "Benar! Belalang makan daun padi dan tikus makan biji padi. Menurutmu, mengapa mereka harus memakan makhluk hidup lain?",
+        options: [
+          {
+            id: "A",
+            text: "Karena hewan tidak bisa membuat makanan sendiri.",
+            isCorrect: true,
+            next: "m0_konsumen_n6"
+          },
+          {
+            id: "B",
+            text: "Karena hanya suka bermain-main.",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_3"
+          }
+        ]
+      },
+
+      "m0_konsumen_klarifikasi_3": {
+        id: "m0_konsumen_klarifikasi_3",
+        isMain: false,
+        title: "Klarifikasi Kebutuhan Energi Hewan",
+        question: "Tanpa makan daun atau biji padi, belalang dan tikus akan kelaparan dan tidak punya energi untuk bergerak karena tubuhnya tidak bisa membuat makanan sendiri.",
+        options: [
+          {
+            id: "kembali",
+            text: "Pikirkan kembali alasannya 🔄",
+            next: "m0_konsumen_n5"
+          }
+        ]
+      },
+
+      "m0_konsumen_n6": {
+        id: "m0_konsumen_n6",
+        isMain: false,
+        title: "Rangkuman Petunjuk Konsumen",
+        question: "Kita sudah menemukan dua petunjuk:\n1. Belalang dan tikus memakan bagian tanaman padi.\n2. Hewan tidak dapat membuat makanan sendiri.\n\nJadi, apakah belalang dan tikus termasuk makhluk hidup yang bisa membuat makanannya sendiri?",
+        options: [
+          {
+            id: "Tidak",
+            text: "Tidak",
+            isCorrect: true,
+            next: "m0_konsumen_konfirmasi"
+          },
+          {
+            id: "Ya",
+            text: "Ya",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_4"
+          }
+        ]
+      },
+
+      "m0_konsumen_klarifikasi_4": {
+        id: "m0_konsumen_klarifikasi_4",
+        isMain: false,
+        title: "Klarifikasi Rangkuman Konsumen",
+        question: "Ingat dua petunjuk tadi: belalang dan tikus harus memakan padi karena tidak mampu membuat makanannya sendiri.",
+        options: [
+          {
+            id: "kembali",
+            text: "Periksa kembali kesimpulan petunjuk 🔄",
+            next: "m0_konsumen_n6"
+          }
+        ]
+      },
+
+      "m0_konsumen_n8": {
+        id: "m0_konsumen_n8",
+        isMain: false,
+        title: "Meninjau Kembali Pertanyaan Konsumen",
+        question: "Bagus! Sekarang coba jawab kembali pertanyaan tadi: bagaimana cara belalang dan tikus mendapatkan makanannya di sawah?",
+        options: [
+          {
+            id: "A",
+            text: "Memakan daun atau biji padi.",
+            isCorrect: true,
+            next: "m0_konsumen_konfirmasi"
+          },
+          {
+            id: "B",
+            text: "Membuat makanan sendiri dengan cahaya matahari.",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_5"
+          },
+          {
+            id: "C",
+            text: "Menyerap air dan tanah saja.",
+            isWrong: true,
+            next: "m0_konsumen_klarifikasi_5"
+          }
+        ]
+      },
+
+      "m0_konsumen_klarifikasi_5": {
+        id: "m0_konsumen_klarifikasi_5",
+        isMain: false,
+        title: "Klarifikasi Akhir Konsumen",
+        question: "Ingat kembali: belalang memakan daun padi dan tikus memakan biji padi karena hewan tidak bisa membuat makanan sendiri. Pilih jawaban yang paling tepat!",
+        options: [
+          {
+            id: "kembali",
+            text: "Jawab kembali pertanyaan konsumen 🔄",
+            next: "m0_konsumen_n8"
+          }
+        ]
+      },
+
+      "m0_konsumen_konfirmasi": {
+        id: "m0_konsumen_konfirmasi",
+        isMain: false,
+        isConceptCompleted: true,
+        title: "Konfirmasi Akhir: KONSUMEN",
+        question: "Tepat sekali, Detektif! 🦗🐀 Makhluk hidup yang mendapatkan makanan dengan memakan makhluk hidup lain disebut KONSUMEN. Kamu menemukan konsep kedua: KONSUMEN!\n\nSekarang, tinggal satu penghuni sawah lagi yang harus kita selidiki!",
+        unlockCodex: "codex_kartu_1",
+        options: [
+          {
+            id: "LANJUT_PENGURAI",
+            text: "Lanjut Penyelidikan 3: Misteri Pengurai! 🍄🔍",
+            next: "m0_pengurai_start"
+          }
+        ]
+      },
+
+      // ── PBL 3: MEMBIMBING PENYELIDIKAN (PENYELIDIKAN 3: PENGURAI) ─────────
+      "m0_pengurai_start": {
+        id: "m0_pengurai_start",
+        isMain: true,
+        mainIndex: 3,
+        title: "Misteri Jamur & Bakteri di Tanah Sawah",
+        image: "/visual_pengurai_sawah.jpg",
+        imageAlt: "Ilustrasi proses penguraian daun kering dan bangkai oleh jamur dan bakteri di tanah sawah",
+        imageCaption: "Bagian bawah tanah sawah Pak Budi: ada daun kering, bangkai serangga, jamur, dan bakteri.",
+        introSpeech: [
+          "Luar biasa, Detektif! Kamu sudah memecahkan peran Produsen (Padi) dan Konsumen (Belalang & Tikus). 🌾🦗",
+          "Sekarang Pak Budi mengajakmu mengintip ke bagian bawah tanah sawahnya. Di sana ada daun kering, sisa jerami, bangkai serangga dan ikan, serta jamur dan bakteri!"
+        ],
+        question: "Menurut pengamatanmu pada gambar, apa sebenarnya peran JAMUR dan BAKTERI di dalam tanah sawah tersebut?",
+        options: [
+          {
+            id: "A",
+            text: "Menguraikan sisa makhluk hidup yang sudah mati menjadi nutrisi penyubur tanah.",
+            next: "m0_pengurai_n2"
+          },
+          {
+            id: "B",
+            text: "Memakan butiran tanah dan pasir untuk bertahan hidup.",
+            misconceptionTriggered: "pengurai_pemakan_tanah",
+            next: "m0_pengurai_n3b"
+          },
+          {
+            id: "C",
+            text: "Membuat makanan sendiri dari cahaya matahari seperti tanaman padi.",
+            misconceptionTriggered: "pengurai_seperti_tumbuhan",
+            next: "m0_pengurai_n3b"
+          }
+        ],
+        hintLevel1: "Perhatikan arah panah di bawah tanah: dari daun kering & bangkai serangga menuju jamur, lalu bakteri! 🍄🦠",
+        hintLevel2: "Jamur tidak memiliki daun hijau untuk berfotosintesis dan tidak mengunyah pasir tanah."
+      },
+
+      "m0_pengurai_n2": {
+        id: "m0_pengurai_n2",
+        isMain: false,
+        title: "Alasan Peran Pengurai",
+        question: "Hebat! Mengapa kamu memilih bahwa jamur dan bakteri menguraikan sisa makhluk hidup mati?",
+        isOpenEnded: true,
+        placeholder: "Ketik alasanmu di sini...",
+        conceptContext: {
+          concept: "Jamur dan bakteri adalah pengurai (dekomposer) yang memecah sisa makhluk hidup mati (daun kering, jerami, bangkai hewan) menjadi zat hara/nutrisi penyubur tanah.",
+          keywords: ["mengurai", "membusukkan", "memecah", "daun", "bangkai", "mati", "nutrisi", "subur", "humus", "pengurai", "dekomposer"],
+          misconceptions: ["makan tanah", "makan pasir", "fotosintesis", "buat makanan sendiri"]
+        },
+        next: "m0_pengurai_n3a"
+      },
+
+      "m0_pengurai_n3a": {
+        id: "m0_pengurai_n3a",
+        isMain: false,
+        title: "Dampak Jika Tidak Ada Pengurai",
+        question: "Nah, untuk menyelidikinya lebih lanjut: apa yang akan terjadi pada sawah Pak Budi jika tidak ada jamur dan bakteri pengurai sama sekali?",
+        options: [
+          {
+            id: "A",
+            text: "Sampah menumpuk dan tanah kurang subur.",
+            isCorrect: true,
+            next: "m0_pengurai_n6"
+          },
+          {
+            id: "B",
+            text: "Sawah tetap bersih dan subur sendiri.",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_1"
+          }
+        ],
+        hintLevel1: "Bayangkan siapa yang membersihkan daun gugur dan bangkai serangga jika tidak ada pengurai.",
+        hintLevel2: "Tanpa pengurai, sisa makhluk mati tidak hancur menjadi nutrisi tanah."
+      },
+
+      "m0_pengurai_klarifikasi_1": {
+        id: "m0_pengurai_klarifikasi_1",
+        isMain: false,
+        title: "Klarifikasi Dampak Pengurai",
+        question: "Coba bayangkan selama berbulan-bulan daun padi kering dan bangkai serangga jatuh ke tanah tanpa ada yang membusukkannya. Apakah tumpukan itu bisa hilang dan menyuburkan tanah sendiri?",
+        options: [
+          {
+            id: "kembali",
+            text: "Periksa kembali dampak tanpa pengurai 🔄",
+            next: "m0_pengurai_n3a"
+          }
+        ]
+      },
+
+      "m0_pengurai_n3b": {
+        id: "m0_pengurai_n3b",
+        isMain: false,
+        title: "Klarifikasi Pilihan Awal Pengurai",
+        question: "Kamu berpikir bahwa jamur dan bakteri memakan tanah atau seperti tumbuhan. Mengapa kamu berpikir begitu?",
+        isOpenEnded: true,
+        placeholder: "Ketik alasanmu di sini...",
+        conceptContext: {
+          concept: "Jamur dan bakteri tidak memakan batu/pasir tanah dan tidak bisa berfotosintesis. Mereka menguraikan sisa makhluk hidup mati menjadi nutrisi tanah.",
+          keywords: ["mengurai", "daun", "bangkai", "mati", "membusuk", "nutrisi", "subur", "jamur", "bakteri"],
+          misconceptions: ["makan tanah", "makan pasir", "fotosintesis", "matahari"]
+        },
+        next: "m0_pengurai_n4b"
+      },
+
+      "m0_pengurai_n4b": {
+        id: "m0_pengurai_n4b",
+        isMain: false,
+        title: "Apa yang Dipecah Jamur dan Bakteri?",
+        question: "Coba perhatikan lagi gambar di dalam tanah tadi. Benda apa yang sedang didekati dan dipecah oleh jamur serta bakteri?",
+        options: [
+          {
+            id: "A",
+            text: "Daun kering dan bangkai serangga mati.",
+            isCorrect: true,
+            next: "m0_pengurai_n5"
+          },
+          {
+            id: "B",
+            text: "Batu keras dan pasir bersih.",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_2"
+          }
+        ]
+      },
+
+      "m0_pengurai_klarifikasi_2": {
+        id: "m0_pengurai_klarifikasi_2",
+        isMain: false,
+        title: "Klarifikasi Objek Uraian",
+        question: "Lihat arah panah oranye pada gambar! Panah itu berawal dari tumpukan daun cokelat dan bangkai serangga mati, lalu menuju ke jamur dan bakteri.",
+        options: [
+          {
+            id: "kembali",
+            text: "Amati kembali objek yang dipecah pengurai 🔄",
+            next: "m0_pengurai_n4b"
+          }
+        ]
+      },
+
+      "m0_pengurai_n5": {
+        id: "m0_pengurai_n5",
+        isMain: false,
+        title: "Hasil Penguraian di Tanah",
+        question: "Bagus! Berarti jamur dan bakteri memecah daun kering serta bangkai mati. Setelah diuraikan oleh mereka, berubah menjadi apakah sisa-sisa makhluk mati tersebut?",
+        options: [
+          {
+            id: "A",
+            text: "Zat hara penyubur tanah bagi padi.",
+            isCorrect: true,
+            next: "m0_pengurai_n6"
+          },
+          {
+            id: "B",
+            text: "Hilang begitu saja tanpa manfaat.",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_3"
+          }
+        ]
+      },
+
+      "m0_pengurai_klarifikasi_3": {
+        id: "m0_pengurai_klarifikasi_3",
+        isMain: false,
+        title: "Klarifikasi Hasil Penguraian",
+        question: "Perhatikan bagian paling kanan gambar setelah panah kedua: sisa makhluk mati berubah menjadi butiran kecil zat hara di dalam tanah yang nantinya diserap akar padi!",
+        options: [
+          {
+            id: "kembali",
+            text: "Pikirkan kembali hasil uraiannya 🔄",
+            next: "m0_pengurai_n5"
+          }
+        ]
+      },
+
+      "m0_pengurai_n6": {
+        id: "m0_pengurai_n6",
+        isMain: false,
+        title: "Rangkuman Petunjuk Pengurai",
+        question: "Kita sudah menemukan dua petunjuk penting:\n1. Jamur & bakteri memecah sisa makhluk hidup mati (daun kering & bangkai).\n2. Hasil uraiannya menjadi nutrisi penyubur tanah.\n\nJadi, apakah jamur dan bakteri berperan sebagai pemakan butiran pasir tanah biasa?",
+        options: [
+          {
+            id: "Tidak",
+            text: "Tidak",
+            isCorrect: true,
+            next: "m0_pengurai_konfirmasi"
+          },
+          {
+            id: "Ya",
+            text: "Ya",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_4"
+          }
+        ]
+      },
+
+      "m0_pengurai_klarifikasi_4": {
+        id: "m0_pengurai_klarifikasi_4",
+        isMain: false,
+        title: "Klarifikasi Rangkuman Pengurai",
+        question: "Ingat dua petunjuk tadi: yang dipecah jamur dan bakteri adalah sisa makhluk hidup mati (bukan pasir atau batu), lalu diubah menjadi nutrisi penyubur tanah.",
+        options: [
+          {
+            id: "kembali",
+            text: "Periksa kembali kesimpulan petunjuk 🔄",
+            next: "m0_pengurai_n6"
+          }
+        ]
+      },
+
+      "m0_pengurai_n8": {
+        id: "m0_pengurai_n8",
+        isMain: false,
+        title: "Meninjau Kembali Pertanyaan Pengurai",
+        question: "Bagus! Sekarang coba jawab kembali pertanyaan tadi: apa peran sebenarnya jamur dan bakteri di dalam tanah sawah?",
+        options: [
+          {
+            id: "A",
+            text: "Menguraikan sisa makhluk hidup yang sudah mati menjadi nutrisi penyubur tanah.",
+            isCorrect: true,
+            next: "m0_pengurai_konfirmasi"
+          },
+          {
+            id: "B",
+            text: "Memakan butiran tanah dan pasir untuk bertahan hidup.",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_5"
+          },
+          {
+            id: "C",
+            text: "Membuat makanan sendiri dari cahaya matahari seperti tanaman padi.",
+            isWrong: true,
+            next: "m0_pengurai_klarifikasi_5"
+          }
+        ]
+      },
+
+      "m0_pengurai_klarifikasi_5": {
+        id: "m0_pengurai_klarifikasi_5",
+        isMain: false,
+        title: "Klarifikasi Akhir Pengurai",
+        question: "Ayo ingat kembali: jamur dan bakteri memecah daun kering serta bangkai mati menjadi zat hara penyubur tanah. Sekarang, pilih jawaban yang paling tepat!",
+        options: [
+          {
+            id: "kembali",
+            text: "Jawab kembali pertanyaan pengurai 🔄",
+            next: "m0_pengurai_n8"
+          }
+        ]
+      },
+
+      "m0_pengurai_konfirmasi": {
+        id: "m0_pengurai_konfirmasi",
+        isMain: false,
+        isConceptCompleted: true,
+        title: "Konfirmasi Akhir: PENGURAI",
+        question: "Tepat sekali, Detektif! 🍄🦠 Jamur dan bakteri adalah PENGURAI (Dekomposer) yang memecah sisa makhluk hidup mati menjadi nutrisi penyubur tanah. Nutrisi inilah yang nantinya membantu tanaman padi tumbuh subur!\n\nKamu telah menemukan konsep ketiga: PENGURAI.",
+        unlockCodex: "codex_kartu_1",
+        options: [
+          {
+            id: "LANJUT_PENUTUP",
+            text: "Lanjut ke Kesimpulan Misi 1! 📝✨",
+            next: "m0_pbl4_penutup"
           }
         ]
       },
@@ -422,7 +952,7 @@ export const DECISION_TREES = {
       "m0_pbl4_penutup": {
         id: "m0_pbl4_penutup",
         isMain: true,
-        mainIndex: 2,
+        mainIndex: 4,
         title: "Menyimpulkan Peran Makhluk Hidup",
         introSpeech: [
           "Setelah seluruh tantangan selesai, mari kita menyimpulkan apa yang telah kamu pelajari tentang produsen, konsumen, dan pengurai."
@@ -443,7 +973,7 @@ export const DECISION_TREES = {
         id: "m0_pbl5_refleksi",
         isMain: true,
         isReflection: true,
-        mainIndex: 3,
+        mainIndex: 5,
         title: "Refleksi Pemahaman Diri",
         introSpeech: [
           "Bagus sekali kesimpulanmu! 👏",
@@ -469,7 +999,7 @@ export const DECISION_TREES = {
         title: "Misi 1 Selesai!",
         introSpeech: [
           "🎉 Luar biasa, Detektif Sawah! Kamu telah menuntaskan seluruh tahapan Misi 1 (Detektif Penghuni Sawah) dari orientasi masalah hingga refleksi pemahaman!",
-          "Kamu berhasil membuktikan bahwa padi adalah PRODUSEN mandiri yang memasak makanannya sendiri di sawah Pak Budi."
+          "Kamu berhasil membuktikan tiga peran penting di sawah Pak Budi: Padi sebagai PRODUSEN, Belalang & Tikus sebagai KONSUMEN, serta Jamur & Bakteri sebagai PENGURAI!"
         ],
         question: "Lencana 'Penemu Sang Produsen' dan bintang prestasimu siap dibuka! 🌾🏆",
         options: [

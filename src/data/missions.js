@@ -26,7 +26,7 @@ export const MISSIONS_DATA = [
       "Menentukan peran organisme (produsen, konsumen, pengurai) dan menjelaskan alasannya",
     gradeLevel: "SD Kelas 5 - 6",
     description:
-      "Selidiki rahasia tanaman padi di sawah Pak Budi! Dari mana padi mendapatkan makanannya? Apakah menyerap makanan jadi dari tanah atau membuat makanannya sendiri dengan bantuan cahaya matahari?",
+      "Selidiki peran penghuni sawah Pak Budi! Dari mana padi membuat makanan, bagaimana belalang dan tikus makan, serta apa peran jamur dan bakteri di tanah sawah?",
     misconceptions: [
       {
         id: "produsen_pemakan_pupuk",
@@ -46,21 +46,38 @@ export const MISSIONS_DATA = [
         description:
           "Anggapan bahwa hewan seperti tikus dapat membuat makanannya sendiri seperti tumbuhan.",
       },
+      {
+        id: "pengurai_pemakan_tanah",
+        name: "Jamur & Bakteri Pemakan Tanah",
+        description:
+          "Anggapan bahwa jamur dan bakteri memakan butiran tanah atau pasir biasa, bukan menguraikan sisa makhluk hidup mati.",
+      },
+      {
+        id: "pengurai_seperti_tumbuhan",
+        name: "Jamur Membuat Makanan Sendiri",
+        description:
+          "Anggapan bahwa jamur melakukan fotosintesis dengan cahaya matahari seperti tanaman padi.",
+      },
+      {
+        id: "konsumen_makan_tanah",
+        name: "Hewan Hidup Hanya dari Air & Tanah",
+        description:
+          "Anggapan bahwa hewan seperti belalang dan tikus tidak perlu memakan makhluk hidup lain.",
+      },
     ],
     topics: [
       "Produsen",
       "Fotosintesis",
-      "Cahaya Matahari",
-      "Air & Mineral",
-      "Akar & Daun",
-      "Perbedaan Produsen & Konsumen",
+      "Konsumen (Belalang & Tikus)",
+      "Pengurai (Jamur & Bakteri)",
+      "Perbedaan Produsen, Konsumen & Pengurai",
     ],
     characters: [
       { name: "Padi", emoji: "🌾", role: "Produsen (Membuat Makanan Sendiri)" },
-      { name: "Matahari", emoji: "☀️", role: "Sumber Cahaya Fotosintesis" },
-      { name: "Akar & Tanah", emoji: "🌱", role: "Penyerap Air & Mineral" },
+      { name: "Belalang & Tikus", emoji: "🦗", role: "Konsumen (Pemakan Makhluk Lain)" },
+      { name: "Jamur & Bakteri", emoji: "🍄", role: "Pengurai (Dekomposer Tanah)" },
     ],
-    totalMainQuestions: 1,
+    totalMainQuestions: 5,
     estimatedMinutes: 5,
     accentColor: "#2E7D32",
     badgeReward: {

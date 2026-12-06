@@ -185,17 +185,54 @@ export class BranchingSessionController {
           ];
         }
       } else if (node.id === "m0_n7") {
-        // Konfirmasi Akhir Produsen (bisa dicapai dari Jalur Benar maupun Jalur Miskonsepsi N8)
+        // Konfirmasi Akhir Produsen -> lanjut ke Penyelidikan 2 (Konsumen)
         if (this.state.jalur === "miskonsepsi" && this.state.miskonsepsi_teratasi) {
-          questionText = "Tepat sekali! Padi dapat membuat makanannya sendiri dengan bantuan cahaya matahari. Akar membantu menyerap air dan mineral dari tanah. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN.";
+          questionText = "Tepat sekali! Padi dapat membuat makanannya sendiri dengan bantuan cahaya matahari. Akar membantu menyerap air dan mineral dari tanah. Makhluk hidup yang dapat membuat makanannya sendiri disebut PRODUSEN. Kamu menemukan konsep pertama: PRODUSEN.\n\nSekarang, yuk lanjut menyelidiki penghuni sawah berikutnya!";
         }
-        resolvedOptions = [
-          {
-            id: "SELESAI",
-            text: "Lihat Hasil Misi 1 & Lanjut ke Misi 2! 🏆🚀",
-            next: "END"
-          }
-        ];
+      } else if (node.id === "m0_konsumen_n3b") {
+        const summary = this.state.pilihan_awal_konsumen === "C"
+          ? "belalang dan tikus hidup hanya dari air dan tanah tanpa memakan makhluk hidup lain"
+          : "belalang dan tikus membuat makanannya sendiri dari cahaya matahari seperti padi";
+        questionText = `Kamu memilih bahwa ${summary}. Mengapa kamu berpikir begitu?`;
+      } else if (node.id === "m0_konsumen_n6") {
+        if (this.state.jalur_konsumen === "miskonsepsi") {
+          resolvedOptions = [
+            {
+              id: "Tidak",
+              text: "Tidak",
+              isCorrect: true,
+              next: "m0_konsumen_n8"
+            },
+            {
+              id: "Ya",
+              text: "Ya",
+              isWrong: true,
+              next: "m0_konsumen_klarifikasi_4"
+            }
+          ];
+        }
+      } else if (node.id === "m0_pengurai_n3b") {
+        const summary = this.state.pilihan_awal_pengurai === "C"
+          ? "jamur dan bakteri membuat makanan sendiri dari cahaya matahari seperti padi"
+          : "jamur dan bakteri memakan butiran tanah dan pasir";
+        questionText = `Kamu memilih bahwa ${summary}. Mengapa kamu berpikir begitu?`;
+      } else if (node.id === "m0_pengurai_n6") {
+        if (this.state.jalur_pengurai === "miskonsepsi") {
+          resolvedOptions = [
+            {
+              id: "Tidak",
+              text: "Tidak",
+              isCorrect: true,
+              next: "m0_pengurai_n8"
+            },
+            {
+              id: "Ya",
+              text: "Ya",
+              isWrong: true,
+              next: "m0_pengurai_klarifikasi_4"
+            }
+          ];
+        }
       }
     }
 
@@ -273,13 +310,23 @@ export class BranchingSessionController {
     this.state.optionsDisabled = true;
     this.state.stats.totalAttempts += 1;
 
-    // Simpan pilihan awal dan jalur untuk Misi 1 jika berada di node stimulus N1
+    // Simpan pilihan awal dan jalur untuk Misi 1 jika berada di node stimulus N1 / Konsumen / Pengurai
     if (this.missionId === "misi_1") {
       if (this.state.currentNodeId === "m0_start") {
         this.state.pilihan_awal = option.id;
         this.state.jalur = option.id === "A" ? "benar" : "miskonsepsi";
       } else if (this.state.currentNodeId === "m0_n8" && option.id === "A") {
         this.state.miskonsepsi_teratasi = true;
+      } else if (this.state.currentNodeId === "m0_konsumen_start") {
+        this.state.pilihan_awal_konsumen = option.id;
+        this.state.jalur_konsumen = option.id === "A" ? "benar" : "miskonsepsi";
+      } else if (this.state.currentNodeId === "m0_konsumen_n8" && option.id === "A") {
+        this.state.miskonsepsi_konsumen_teratasi = true;
+      } else if (this.state.currentNodeId === "m0_pengurai_start") {
+        this.state.pilihan_awal_pengurai = option.id;
+        this.state.jalur_pengurai = option.id === "A" ? "benar" : "miskonsepsi";
+      } else if (this.state.currentNodeId === "m0_pengurai_n8" && option.id === "A") {
+        this.state.miskonsepsi_pengurai_teratasi = true;
       }
     }
 
@@ -309,7 +356,11 @@ export class BranchingSessionController {
     // Petunjuk penuntun: jika salah 2+ kali di node yang sama, beri petunjuk bertingkat
     // (berlaku untuk SEMUA misi, siswa harus menjawab benar untuk lanjut — tidak pernah auto-advance)
     const isIncorrectChoice = Boolean(option.isWrong || option.misconceptionTriggered);
-    const isStartNode = this.state.currentNodeId === "m0_start" || this.state.currentNodeId.endsWith("_start");
+    const isStartNode =
+      this.state.currentNodeId === "m0_start" ||
+      this.state.currentNodeId === "m0_konsumen_start" ||
+      this.state.currentNodeId === "m0_pengurai_start" ||
+      this.state.currentNodeId.endsWith("_start");
     if (isIncorrectChoice && !isStartNode) {
       const nodeId = this.state.currentNodeId;
       const prevAttempts = this.state.nodeAttempts[nodeId] || 0;
@@ -375,6 +426,18 @@ export class BranchingSessionController {
       }
       if (currentNode.id === "m0_n3b") {
         return "m0_n4b";
+      }
+      if (currentNode.id === "m0_konsumen_n2") {
+        return "m0_konsumen_n3a";
+      }
+      if (currentNode.id === "m0_konsumen_n3b") {
+        return "m0_konsumen_n4b";
+      }
+      if (currentNode.id === "m0_pengurai_n2") {
+        return "m0_pengurai_n3a";
+      }
+      if (currentNode.id === "m0_pengurai_n3b") {
+        return "m0_pengurai_n4b";
       }
       if (currentNode.id === "m0_pbl4_penutup") {
         return "m0_pbl5_refleksi";
