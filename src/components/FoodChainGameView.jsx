@@ -501,17 +501,6 @@ export default function FoodChainGameView({ onBackToMenu, onGoToMap }) {
                 >
                   <div className="pool-card-top">
                     <span className="pool-card-emoji">{card.emoji}</span>
-                    <span
-                      className="pool-card-role-chip"
-                      style={{
-                        color: card.badgeColor,
-                        backgroundColor: "#ffffff",
-                        borderColor: card.badgeColor + "40"
-                      }}
-                    >
-                      <span className="hide-on-mobile">{card.role}</span>
-                      <span className="show-on-mobile-only">{card.shortRole || card.role}</span>
-                    </span>
                   </div>
                   <div className="pool-card-name">
                     <span className="hide-on-mobile">{card.name}</span>
