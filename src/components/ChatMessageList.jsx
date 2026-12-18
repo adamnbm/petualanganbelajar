@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Sparkles, Eye, Lightbulb, Bot } from "lucide-react";
+import AvatarCharacter from "./AvatarCharacter";
 
 export default function ChatMessageList({
   messages,
@@ -195,8 +196,9 @@ export default function ChatMessageList({
               <div
                 className="message-avatar avatar-user"
                 title={`Detektif ${studentName}`}
+                style={{ padding: 0, overflow: "hidden", border: "2px solid #86EFAC" }}
               >
-                🔍
+                <AvatarCharacter size={36} rounded="50%" variant="head" />
               </div>
             )}
           </div>

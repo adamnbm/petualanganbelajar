@@ -11,6 +11,8 @@ import {
 import { soundManager } from "../engine/audioEffects";
 import { getNextMissionId } from "../data/missions";
 import { getCodexByMissionId } from "../data/codexData";
+import { getItemsUnlockedByRequirement } from "../data/avatarItems";
+import AvatarCharacter from "./AvatarCharacter";
 
 export default function ResultCard({
   mission,
@@ -19,11 +21,13 @@ export default function ResultCard({
   onReplay,
   onBackToMap,
   onOpenCodex,
+  onOpenAvatarModal,
   onNextMission
 }) {
   const starsEarned = completedRecord?.stars_earned || stats?.currentStars || 3;
   const nextMissionId = getNextMissionId(mission.id);
   const unlockedCodexCards = getCodexByMissionId(mission.id);
+  const unlockedAvatarItems = getItemsUnlockedByRequirement(mission.id);
 
   useEffect(() => {
     soundManager.playFanfare();
@@ -67,8 +71,13 @@ export default function ResultCard({
       <div className="result-celebration-card">
         <div className="result-ribbon-top"></div>
 
-        {/* Mascot / Badge Icon */}
-        <div className="result-mascot-frame">
+        {/* Mascot & Student Avatar */}
+        <div className="result-mascot-frame" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px" }}>
+          <AvatarCharacter
+            size={84}
+            rounded="22px"
+            style={{ border: "3px solid #ffffff", boxShadow: "0 8px 20px rgba(0,0,0,0.12)" }}
+          />
           <img
             src="/sokrabot_mascot.png"
             alt="SOKRABOT Celebrates"
@@ -122,6 +131,37 @@ export default function ResultCard({
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Unlocked Avatar Costumes Showcase */}
+        {unlockedAvatarItems.length > 0 && (
+          <div className="result-codex-unlocked-card" style={{ background: "linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%)", borderColor: "#C4B5FD" }}>
+            <div className="codex-unlock-header" style={{ color: "#5B21B6" }}>
+              <Sparkles size={20} className="text-violet-600" />
+              <span>Kostum Avatar Baru Terbuka!</span>
+            </div>
+            <div className="codex-cards-unlocked-list">
+              {unlockedAvatarItems.map((item) => (
+                <div key={item.id} className="codex-pill-item" style={{ borderColor: "#DDD6FE" }}>
+                  <span className="pill-emoji">{item.emoji || "✨"}</span>
+                  <div className="pill-content">
+                    <strong>{item.name}</strong>
+                    <small>{item.category}</small>
+                  </div>
+                  <span className="pill-check" style={{ color: "#6D28D9", background: "#EDE9FE" }}>✓ Terbuka</span>
+                </div>
+              ))}
+            </div>
+            {onOpenAvatarModal && (
+              <button
+                type="button"
+                className="btn-try-costume-now"
+                onClick={onOpenAvatarModal}
+              >
+                Pakai Kostum Sekarang 👕✨
+              </button>
+            )}
           </div>
         )}
 

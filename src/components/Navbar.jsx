@@ -180,7 +180,7 @@ export default function Navbar({
           </button>
         </div>
 
-        {/* Right Action Icons (Mobile: Bell & Keluar) */}
+        {/* Right Action Icons (Mobile: Keluar) */}
         <div className="mobile-header-actions show-on-mobile-only">
           {/* <button
             className="mobile-header-icon-btn bell-btn"

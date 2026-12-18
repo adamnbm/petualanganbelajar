@@ -16,6 +16,7 @@ import ResultCard from "./components/ResultCard";
 import TeacherDashboardModal from "./components/TeacherDashboardModal";
 import TeacherDashboardView from "./components/TeacherDashboardView";
 import StudentProfileModal from "./components/StudentProfileModal";
+import AvatarCustomizerModal from "./components/AvatarCustomizerModal";
 import DeveloperInfoModal from "./components/DeveloperInfoModal";
 import ContactUsModal from "./components/ContactUsModal";
 import Footer from "./components/Footer";
@@ -38,6 +39,7 @@ export default function App() {
   // Modals & Drawers
   const [isTeacherDashboardOpen, setIsTeacherDashboardOpen] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isDeveloperInfoOpen, setIsDeveloperInfoOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isHintDrawerOpen, setIsHintDrawerOpen] = useState(false);
@@ -187,6 +189,7 @@ export default function App() {
           onNavigate={(view) => navigateTo(view)}
           onOpenTeacherDashboard={() => navigateTo("teacher")}
           onOpenStudentModal={() => setIsStudentModalOpen(true)}
+          onOpenAvatarModal={() => setIsAvatarModalOpen(true)}
           onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
         />
       )}
@@ -221,6 +224,7 @@ export default function App() {
             onNavigate={(view) => navigateTo(view)}
             onOpenTeacherDashboard={() => navigateTo("teacher")}
             onSwitchStudent={() => setIsStudentModalOpen(true)}
+            onOpenAvatarModal={() => setIsAvatarModalOpen(true)}
             onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
             onOpenContactUs={() => setIsContactModalOpen(true)}
           />
@@ -351,6 +355,7 @@ export default function App() {
             }}
             onBackToMap={() => navigateTo("map")}
             onOpenCodex={() => navigateTo("codex")}
+            onOpenAvatarModal={() => setIsAvatarModalOpen(true)}
             onNextMission={(nextId) => navigateTo("chat", nextId)}
           />
         )}
@@ -421,6 +426,13 @@ export default function App() {
       <ContactUsModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
+      />
+
+      {/* Modal Kustomisasi Avatar & Kostum Siswa */}
+      <AvatarCustomizerModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => setIsAvatarModalOpen(false)}
+        studentName={activeStudent?.name || "Detektif Cilik"}
       />
     </div>
   );

@@ -18,6 +18,8 @@ import {
   getStudentAchievements,
   getCodexCardsStatus,
 } from "../utils/sokrabotProgress";
+import { getAvatarUnlockStats, AVATAR_UPDATED_EVENT } from "../utils/avatarStorage";
+import AvatarCharacter from "./AvatarCharacter";
 import VideoTutorialSection from "./VideoTutorialSection";
 
 export default function MainMenu({
@@ -25,9 +27,20 @@ export default function MainMenu({
   onNavigate,
   onOpenTeacherDashboard,
   onSwitchStudent,
+  onOpenAvatarModal,
   onOpenDeveloperInfo,
   onOpenContactUs,
 }) {
+  const [avatarStats, setAvatarStats] = React.useState(() => getAvatarUnlockStats());
+  React.useEffect(() => {
+    const sync = () => setAvatarStats(getAvatarUnlockStats());
+    window.addEventListener(AVATAR_UPDATED_EVENT, sync);
+    window.addEventListener("sokrabot_progress_updated", sync);
+    return () => {
+      window.removeEventListener(AVATAR_UPDATED_EVENT, sync);
+      window.removeEventListener("sokrabot_progress_updated", sync);
+    };
+  }, []);
   const achievements = getStudentAchievements();
   const codexCards = getCodexCardsStatus();
   const unlockedCodexCount = codexCards.filter((c) => c.isUnlocked).length;
@@ -145,6 +158,21 @@ export default function MainMenu({
               </div>
             </div>
           </div>
+
+          {/* Kartu Custom Avatar Siswa */}
+          <button
+            type="button"
+            className="menu-avatar-banner-btn"
+            onClick={onOpenAvatarModal}
+            id="btn-menu-custom-avatar"
+          >
+            <AvatarCharacter size={44} rounded="14px" />
+            <div className="menu-avatar-banner-text">
+              <strong>Ganti Kostum</strong>
+              <span>{avatarStats.unlockedCount} dari {avatarStats.totalCount} kostum telah terbuka</span>
+            </div>
+            <ChevronRight size={18} className="menu-avatar-banner-arrow" />
+          </button>
         </div>
 
         <div className="menu-hero-right">

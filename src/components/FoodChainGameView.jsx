@@ -17,6 +17,7 @@ import {
   Volume2
 } from "lucide-react";
 import { soundManager } from "../engine/audioEffects";
+import { markArenaCompletedForAvatar } from "../utils/avatarStorage";
 
 // =====================================================
 // DATA 1 LEVEL — Rantai Makanan Sawah (Konteks Peta Misi)
@@ -219,6 +220,7 @@ export default function FoodChainGameView({ onBackToMenu, onGoToMap }) {
     if (wrongList.length === 0) {
       // BENAR SEMUA!
       soundManager.playCorrect();
+      markArenaCompletedForAvatar();
       setIsAllCorrect(true);
       setIsAnswerChecked(true);
       setIncorrectIndices([]);
